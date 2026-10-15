@@ -21,16 +21,33 @@
 </section>
 
 {% if featured_category_groups %}
-<section class="category-showcase site-shell" aria-labelledby="category-title">
-    <div class="section-heading"><div><h2 id="category-title">Bạn muốn làm mới không gian nào?</h2><p>Chọn nội thất theo nhu cầu của bạn.</p></div><a href="{{ url_for('category') }}">Tất cả sản phẩm <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
-    <div class="category-tiles">
+<section class="featured-collections" aria-labelledby="collections-title">
+    <div class="site-shell collections-heading">
+        <div><p class="collection-intro">Khám phá bộ sưu tập</p><h2 id="collections-title">Nội thất cho mọi không gian</h2></div>
+        <div class="collection-controls">
+            <button type="button" data-strip-direction="-1" aria-label="Xem sản phẩm phía trước" aria-controls="collection-strip"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+            <button type="button" data-strip-direction="1" aria-label="Xem thêm sản phẩm" aria-controls="collection-strip"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+        </div>
+    </div>
+    <div class="site-shell collection-shortcuts" aria-label="Chuyển đến nhóm sản phẩm">
+        {% for group in featured_category_groups %}<button type="button" data-collection-target="collection-{{ loop.index }}" aria-controls="collection-strip">{{ group.name }}</button>{% endfor %}
+    </div>
+    <div id="collection-strip" class="collection-strip" tabindex="0" role="region" aria-label="Sản phẩm tiêu biểu theo danh mục, cuộn ngang để xem thêm">
         {% for group in featured_category_groups %}
-        <a class="category-tile" href="{{ url_for('category', slug=group.slug) }}">
-            <div class="category-image">{% if group.products and group.products[0].image_path %}<img src="/{{ group.products[0].image_path }}" alt="" loading="lazy" width="300" height="240">{% else %}<i class="fa-solid fa-couch" aria-hidden="true"></i>{% endif %}</div>
-            <span>{{ group.name }}</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-        </a>
+        <section class="collection-group" id="collection-{{ loop.index }}" aria-labelledby="collection-title-{{ loop.index }}">
+            <div class="collection-group-heading"><h3 id="collection-title-{{ loop.index }}">{{ group.name }}</h3><a href="{{ url_for('category', slug=group.slug) }}">Xem tất cả <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
+            <div class="collection-products">
+                {% for prod in group.products %}
+                <a class="collection-product" href="{{ url_for('detail', product_id=prod.id) }}">
+                    <div class="collection-product-image">{% if prod.image_path %}<img src="/{{ prod.image_path }}" alt="{{ prod.name }}" loading="lazy" width="500" height="400">{% else %}<i class="fa-regular fa-image" aria-hidden="true"></i>{% endif %}</div>
+                    <div class="collection-product-info"><span>{{ group.name }}</span><h4>{{ prod.name }}</h4></div>
+                </a>
+                {% endfor %}
+            </div>
+        </section>
         {% endfor %}
     </div>
+    <div class="site-shell collection-bottom"><span>Chọn danh mục hoặc vuốt ngang để xem thêm sản phẩm</span><a href="{{ url_for('category') }}">Khám phá tất cả sản phẩm <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
 </section>
 {% endif %}
 
@@ -247,4 +264,44 @@
         </div>
     </div>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+    const strip = document.getElementById('collection-strip');
+    if (!strip) return;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const behavior = () => motion.matches ? 'instant' : 'smooth';
+    const controls = [...document.querySelectorAll('[data-strip-direction]')];
+    const shortcuts = [...document.querySelectorAll('[data-collection-target]')];
+    const groups = [...strip.querySelectorAll('.collection-group')];
+    controls.forEach(button => button.addEventListener('click', () => {
+        strip.scrollBy({left: Number(button.dataset.stripDirection) * Math.min(strip.clientWidth * .8, 800), behavior: behavior()});
+    }));
+    shortcuts.forEach(button => button.addEventListener('click', () => {
+        const target = document.getElementById(button.dataset.collectionTarget);
+        const inset = parseFloat(getComputedStyle(strip).paddingLeft);
+        strip.scrollTo({left: strip.scrollLeft + target.getBoundingClientRect().left - strip.getBoundingClientRect().left - inset, behavior: behavior()});
+    }));
+    let scheduled = false;
+    const update = () => {
+        controls[0].disabled = strip.scrollLeft < 2;
+        controls[1].disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 2;
+        const inset = parseFloat(getComputedStyle(strip).paddingLeft);
+        let active = groups[0];
+        for (const group of groups) {
+            if (group.getBoundingClientRect().left <= strip.getBoundingClientRect().left + inset + 80) active = group;
+        }
+        shortcuts.forEach(button => {
+            if (button.dataset.collectionTarget === active.id) button.setAttribute('aria-current', 'true');
+            else button.removeAttribute('aria-current');
+        });
+        scheduled = false;
+    };
+    strip.addEventListener('scroll', () => { if (!scheduled) { scheduled = true; requestAnimationFrame(update); } }, {passive:true});
+    window.addEventListener('resize', update);
+    update();
+})();
+</script>
 {% endblock %}
