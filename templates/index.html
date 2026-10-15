@@ -25,6 +25,7 @@
     <div class="site-shell collections-heading">
         <div><p class="collection-intro">Khám phá bộ sưu tập</p><h2 id="collections-title">Nội thất cho mọi không gian</h2></div>
         <div class="collection-controls">
+            <button type="button" id="collection-playback" aria-label="Tạm dừng dải sản phẩm" aria-pressed="false" aria-controls="collection-strip"><i class="fa-solid fa-pause" aria-hidden="true"></i></button>
             <button type="button" data-strip-direction="-1" aria-label="Xem sản phẩm phía trước" aria-controls="collection-strip"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
             <button type="button" data-strip-direction="1" aria-label="Xem thêm sản phẩm" aria-controls="collection-strip"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
         </div>
@@ -47,7 +48,7 @@
         </section>
         {% endfor %}
     </div>
-    <div class="site-shell collection-bottom"><span>Chọn danh mục hoặc vuốt ngang để xem thêm sản phẩm</span><a href="{{ url_for('category') }}">Khám phá tất cả sản phẩm <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
+    <div class="site-shell collection-bottom"><span>Sản phẩm tự động chuyển · Chọn danh mục để xem nhanh</span><a href="{{ url_for('category') }}">Khám phá tất cả sản phẩm <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
 </section>
 {% endif %}
 
@@ -163,74 +164,6 @@
 </section>
 {% endif %}
 
-<!-- Latest Products Section -->
-<section class="latest-section product-section py-16 bg-stone-50 border-b border-stone-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col sm:flex-row justify-between items-baseline mb-10 gap-2">
-            <div>
-                <span class="text-amber-700 font-bold text-xs uppercase tracking-wider">Góc học tập cho bé</span>
-                <h2 class="text-3xl font-extrabold tracking-tight text-stone-900 font-heading mt-1">Góc học tập, thêm cảm hứng</h2>
-            </div>
-            <a href="{{ url_for('category', slug='ban-hoc-sinh') }}" class="text-sm font-semibold text-amber-700 hover:text-amber-800 hover:underline flex items-center gap-1.5">
-                Xem tất cả bàn học sinh <i class="fa-solid fa-arrow-right-long"></i>
-            </a>
-        </div>
-
-        {% if latest_products %}
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8">
-                {% for prod in latest_products %}
-                    <!-- Product Card -->
-                    <div class="product-card-glass flex flex-col relative group overflow-hidden">
-                        <!-- Product Image -->
-                        <div class="relative aspect-square overflow-hidden bg-stone-100">
-                            {% if prod.image_path %}
-                                <img src="/{{ prod.image_path }}" alt="{{ prod.name }}" loading="lazy" class="w-full h-full object-cover">
-                            {% else %}
-                                <div class="w-full h-full flex items-center justify-center text-stone-400 bg-stone-100">
-                                    <i class="fa-regular fa-image text-4xl"></i>
-                                </div>
-                            {% endif %}
-
-                            <!-- Hover Overlay -->
-                            <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-10 gap-3">
-                                <a href="{{ url_for('detail', product_id=prod.id) }}" class="bg-white text-stone-900 hover:bg-amber-800 hover:text-white w-11 h-11 rounded-full flex items-center justify-center shadow-lg transition-colors" title="Xem chi tiết">
-                                    <i class="fa-solid fa-eye text-sm"></i>
-                                </a>
-                                <a href="{{ url_for('cart_add', id=prod.id) }}" class="bg-amber-700 text-white hover:bg-amber-800 w-11 h-11 rounded-full flex items-center justify-center shadow-lg transition-colors" title="Thêm vào giỏ">
-                                    <i class="fa-solid fa-cart-plus text-sm"></i>
-                                </a>
-                            </div>
-                        </div>
-
-                        <!-- Details -->
-                        <div class="p-5 flex-grow flex flex-col justify-between">
-                            <div class="space-y-1">
-                                <span class="text-stone-400 text-xs font-semibold uppercase tracking-wider block">{{ prod.code }}</span>
-                                <a href="{{ url_for('detail', product_id=prod.id) }}" class="text-base font-bold text-stone-900 hover:text-amber-855 line-clamp-2 block min-h-[48px]">
-                                    {{ prod.name }}
-                                </a>
-                            </div>
-                            <div class="mt-4 pt-4 border-t border-stone-100">
-                                <span class="text-sm font-bold text-amber-800 block min-h-[20px]">
-                                    {{ format_price(0) }}
-                                </span>
-                                <a href="{{ url_for('detail', product_id=prod.id) }}" class="mt-4 w-full bg-stone-100 text-stone-700 hover:bg-amber-700 hover:text-white text-center py-2 rounded-lg font-semibold text-xs tracking-wider transition-colors block uppercase">
-                                    Xem chi tiết
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                {% endfor %}
-            </div>
-        {% else %}
-            <div class="bg-amber-50 border border-amber-200 p-6 rounded-xl text-center text-amber-800">
-                <i class="fa-solid fa-circle-exclamation text-3xl mb-2"></i>
-                <p class="font-medium">Chưa có dữ liệu sản phẩm hoặc dữ liệu đang được quét cập nhật tự động.</p>
-            </div>
-        {% endif %}
-    </div>
-</section>
-
 <!-- Brand Introduction Section -->
 <section class="about-section py-20 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -267,41 +200,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script>
-(() => {
-    const strip = document.getElementById('collection-strip');
-    if (!strip) return;
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const behavior = () => motion.matches ? 'instant' : 'smooth';
-    const controls = [...document.querySelectorAll('[data-strip-direction]')];
-    const shortcuts = [...document.querySelectorAll('[data-collection-target]')];
-    const groups = [...strip.querySelectorAll('.collection-group')];
-    controls.forEach(button => button.addEventListener('click', () => {
-        strip.scrollBy({left: Number(button.dataset.stripDirection) * Math.min(strip.clientWidth * .8, 800), behavior: behavior()});
-    }));
-    shortcuts.forEach(button => button.addEventListener('click', () => {
-        const target = document.getElementById(button.dataset.collectionTarget);
-        const inset = parseFloat(getComputedStyle(strip).paddingLeft);
-        strip.scrollTo({left: strip.scrollLeft + target.getBoundingClientRect().left - strip.getBoundingClientRect().left - inset, behavior: behavior()});
-    }));
-    let scheduled = false;
-    const update = () => {
-        controls[0].disabled = strip.scrollLeft < 2;
-        controls[1].disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 2;
-        const inset = parseFloat(getComputedStyle(strip).paddingLeft);
-        let active = groups[0];
-        for (const group of groups) {
-            if (group.getBoundingClientRect().left <= strip.getBoundingClientRect().left + inset + 80) active = group;
-        }
-        shortcuts.forEach(button => {
-            if (button.dataset.collectionTarget === active.id) button.setAttribute('aria-current', 'true');
-            else button.removeAttribute('aria-current');
-        });
-        scheduled = false;
-    };
-    strip.addEventListener('scroll', () => { if (!scheduled) { scheduled = true; requestAnimationFrame(update); } }, {passive:true});
-    window.addEventListener('resize', update);
-    update();
-})();
-</script>
+<script src="{{ url_for('static', filename='collections.js') }}?v=20261015c" defer></script>
 {% endblock %}
