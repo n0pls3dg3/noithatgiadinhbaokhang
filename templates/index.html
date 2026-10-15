@@ -3,172 +3,39 @@
 {% block title %}Trang Chủ - Nội Thất Bảo Khang{% endblock %}
 
 {% block content %}
-<!-- Hero Banner Section -->
-<section class="relative bg-stone-900 text-white overflow-hidden min-h-[500px] flex items-center">
-    <div class="absolute inset-0 bg-gradient-to-r from-stone-950 via-stone-900/90 to-transparent z-10"></div>
-    <div class="absolute inset-0 bg-cover bg-center opacity-40 transform scale-105 transition-transform duration-1000" style="background-image: url('https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1920&q=80');"></div>
-
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 w-full py-20">
-        <div class="max-w-2xl space-y-6 fade-in-up">
-            <span class="text-amber-500 font-bold uppercase tracking-widest text-sm">Kiến Tạo Không Gian Sống</span>
-            <h1 class="text-4xl sm:text-6xl font-extrabold font-heading text-stone-150 leading-tight">
-                Nội Thất <br>
-                <span class="text-amber-500">Bảo Khang</span>
-            </h1>
-            <p class="text-stone-300 text-base sm:text-lg leading-relaxed">
-                Chuyên thiết kế, thi công nội thất văn phòng và gia đình cao cấp tại TP.HCM. Cam kết chất lượng, bảo hành chính hãng và hỗ trợ lắp đặt tận nơi.
-            </p>
-            <div class="flex flex-wrap gap-4 pt-4">
-                <a href="{{ url_for('category') }}" class="bg-amber-700 hover:bg-amber-800 text-white font-bold px-8 py-3.5 rounded-lg shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5 font-heading">
-                    Xem Sản Phẩm
-                </a>
-                <a href="tel:{{ hotline }}" class="bg-white/10 hover:bg-white/20 text-white font-bold px-8 py-3.5 rounded-lg border border-white/30 backdrop-blur-sm transition-all transform hover:-translate-y-0.5 font-heading">
-                    Liên Hệ Ngay
-                </a>
-            </div>
+<section class="showroom-hero site-shell">
+    <div class="hero-copy">
+        <p class="hero-intro">Nội thất Bảo Khang</p>
+        <h1>Không gian đẹp.<br>Trọn vẹn mỗi ngày.</h1>
+        <p class="hero-description">Từ góc làm việc đến tổ ấm của bạn. Khám phá nội thất tiện nghi, thiết kế vừa vặn với từng không gian.</p>
+        <div class="hero-actions">
+            <a class="button-primary" href="{{ url_for('category') }}">Khám phá sản phẩm <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            <a class="button-secondary" href="tel:{{ hotline }}">Tư vấn nội thất</a>
         </div>
+        <div class="hero-service"><i class="fa-solid fa-ruler-combined" aria-hidden="true"></i><span>Thiết kế theo không gian · Hỗ trợ lắp đặt tận nơi</span></div>
+    </div>
+    <div class="hero-visual">
+        <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1400&q=85" alt="Không gian phòng khách sáng với nội thất gỗ và sofa" fetchpriority="high" width="900" height="850">
+        <a class="hero-image-link" href="{{ url_for('category') }}"><span>Nội thất cho tổ ấm<strong>Khám phá không gian sống</strong></span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
     </div>
 </section>
 
-{% if featured_products %}
-<!-- Synchronized Category and Product Strip -->
-<section id="featured-sync-carousel" class="featured-strip-section bg-white border-b border-stone-200 py-6" aria-label="Sản phẩm nổi bật theo danh mục">
-    <div class="max-w-7xl mx-auto">
-        <div class="featured-strip-viewport featured-category-viewport no-scrollbar">
-            <div class="featured-strip-track">
-                {% for copy in range(2) %}
-                    {% for group in featured_category_groups %}
-                        <a href="{{ url_for('category', slug=group.slug) }}" class="featured-category-item" style="--featured-count: {{ group.products|length }}" aria-label="Xem danh mục {{ group.name }}">
-                            <span>{{ group.name }}</span>
-                        </a>
-                    {% endfor %}
-                {% endfor %}
-            </div>
-        </div>
-
-        <div class="featured-strip-viewport no-scrollbar mt-2">
-            <div class="featured-strip-track">
-                {% for copy in range(2) %}
-                    {% for prod in featured_products %}
-                        <a href="{{ url_for('detail', product_id=prod.id) }}" class="featured-product-item group">
-                            <div class="featured-product-image">
-                                {% if prod.image_path %}
-                                    <img src="/{{ prod.image_path }}" alt="{{ prod.name }}" loading="lazy">
-                                {% else %}
-                                    <i class="fa-regular fa-image text-stone-300 text-2xl"></i>
-                                {% endif %}
-                            </div>
-                            <div class="px-3 py-2.5">
-                                <span class="block text-[10px] font-bold uppercase tracking-wider text-red-700 truncate">{{ prod.featured_category_name }}</span>
-                                <span class="block mt-1 text-xs font-bold text-stone-800 line-clamp-2">{{ prod.name }}</span>
-                            </div>
-                        </a>
-                    {% endfor %}
-                {% endfor %}
-            </div>
-        </div>
+{% if featured_category_groups %}
+<section class="category-showcase site-shell" aria-labelledby="category-title">
+    <div class="section-heading"><div><h2 id="category-title">Bạn muốn làm mới không gian nào?</h2><p>Chọn nội thất theo nhu cầu của bạn.</p></div><a href="{{ url_for('category') }}">Tất cả sản phẩm <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
+    <div class="category-tiles">
+        {% for group in featured_category_groups %}
+        <a class="category-tile" href="{{ url_for('category', slug=group.slug) }}">
+            <div class="category-image">{% if group.products and group.products[0].image_path %}<img src="/{{ group.products[0].image_path }}" alt="" loading="lazy" width="300" height="240">{% else %}<i class="fa-solid fa-couch" aria-hidden="true"></i>{% endif %}</div>
+            <span>{{ group.name }}</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </a>
+        {% endfor %}
     </div>
 </section>
 {% endif %}
 
-{% block scripts %}
-<script>
-    (() => {
-        const carousel = document.getElementById('featured-sync-carousel');
-        if (!carousel) return;
-
-        const viewports = [...carousel.querySelectorAll('.featured-strip-viewport')];
-        const tracks = viewports.map((viewport) => viewport.querySelector('.featured-strip-track'));
-        let offset = 0;
-        let loopWidth = 0;
-        let lastTime = 0;
-        let animationFrame;
-        let dragging = false;
-        let pointerId = null;
-        let startX = 0;
-        let startOffset = 0;
-        let didDrag = false;
-
-        const measure = () => {
-            loopWidth = tracks[0].scrollWidth / 2;
-            if (!loopWidth) return;
-            offset = Math.min(offset, 0);
-            while (offset >= 0) offset -= loopWidth;
-            while (offset < -loopWidth) offset += loopWidth;
-        };
-
-        const render = () => {
-            tracks.forEach((track) => {
-                track.style.transform = `translate3d(${offset}px, 0, 0)`;
-            });
-        };
-
-        const animate = (time) => {
-            if (!lastTime) lastTime = time;
-            if (!dragging && loopWidth) {
-                offset += (time - lastTime) * 0.018;
-                if (offset >= 0) offset -= loopWidth;
-                render();
-            }
-            lastTime = time;
-            animationFrame = requestAnimationFrame(animate);
-        };
-
-        const stopDragging = (event) => {
-            if (!dragging || (pointerId !== null && event.pointerId !== pointerId)) return;
-            dragging = false;
-            carousel.classList.remove('is-dragging');
-            pointerId = null;
-            lastTime = performance.now();
-        };
-
-        viewports.forEach((viewport) => {
-            viewport.addEventListener('pointerdown', (event) => {
-                dragging = true;
-                didDrag = false;
-                pointerId = event.pointerId;
-                startX = event.clientX;
-                startOffset = offset;
-                carousel.classList.add('is-dragging');
-                viewport.setPointerCapture(event.pointerId);
-            });
-
-            viewport.addEventListener('pointermove', (event) => {
-                if (!dragging || event.pointerId !== pointerId) return;
-                const distance = event.clientX - startX;
-                if (Math.abs(distance) > 4) didDrag = true;
-                offset = startOffset + distance;
-                while (offset >= 0) offset -= loopWidth;
-                while (offset < -loopWidth) offset += loopWidth;
-                render();
-            });
-
-            viewport.addEventListener('pointerup', stopDragging);
-            viewport.addEventListener('pointercancel', stopDragging);
-        });
-
-        carousel.addEventListener('click', (event) => {
-            if (didDrag) {
-                event.preventDefault();
-                event.stopPropagation();
-                didDrag = false;
-            }
-        }, true);
-
-        window.addEventListener('resize', () => {
-            measure();
-            render();
-        });
-
-        measure();
-        render();
-        animationFrame = requestAnimationFrame(animate);
-    })();
-</script>
-{% endblock %}
-
 <!-- Brand Benefits -->
-<section class="bg-white border-b border-stone-200 py-10">
+<section class="service-strip bg-white border-b border-stone-200 py-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             <div class="flex items-center gap-4 p-3 rounded-lg hover:bg-stone-50 transition-colors">
@@ -176,7 +43,7 @@
                     <i class="fa-solid fa-truck-fast text-xl"></i>
                 </div>
                 <div>
-                    <h4 class="font-bold text-stone-900 text-sm">Giao Hàng Tận Nơi</h4>
+                    <h3 class="font-bold text-stone-900 text-sm">Giao Hàng Tận Nơi</h3>
                     <p class="text-stone-500 text-xs mt-0.5">Hỗ trợ giao hàng và lắp đặt tận nhà</p>
                 </div>
             </div>
@@ -185,7 +52,7 @@
                     <i class="fa-solid fa-shield-halved text-xl"></i>
                 </div>
                 <div>
-                    <h4 class="font-bold text-stone-900 text-sm">Bảo Hành Chính Hãng</h4>
+                    <h3 class="font-bold text-stone-900 text-sm">Bảo Hành Chính Hãng</h3>
                     <p class="text-stone-500 text-xs mt-0.5">Bảo hành lâu dài, an tâm sử dụng</p>
                 </div>
             </div>
@@ -194,7 +61,7 @@
                     <i class="fa-solid fa-pencil text-xl"></i>
                 </div>
                 <div>
-                    <h4 class="font-bold text-stone-900 text-sm">Tư Vấn Thiết Kế</h4>
+                    <h3 class="font-bold text-stone-900 text-sm">Tư Vấn Thiết Kế</h3>
                     <p class="text-stone-500 text-xs mt-0.5">Đo đạc khảo sát thực tế miễn phí</p>
                 </div>
             </div>
@@ -203,7 +70,7 @@
                     <i class="fa-solid fa-comments text-xl"></i>
                 </div>
                 <div>
-                    <h4 class="font-bold text-stone-900 text-sm">Hỗ Trợ 24/7</h4>
+                    <h3 class="font-bold text-stone-900 text-sm">Hỗ Trợ 24/7</h3>
                     <p class="text-stone-500 text-xs mt-0.5">Phục vụ khách hàng nhanh chóng qua Zalo</p>
                 </div>
             </div>
@@ -213,12 +80,12 @@
 
 <!-- Promotional Sale Section (Tủ Sale) -->
 {% if sale_products %}
-<section class="py-16 bg-red-50/50 border-b border-red-100">
+<section class="sale-section {% if sale_products|length == 1 %}single-sale{% endif %} product-section py-16 bg-red-50/50 border-b border-red-100">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col sm:flex-row justify-between items-baseline mb-10 gap-2">
             <div>
-                <span class="text-red-650 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-bolt-lightning text-amber-500 animate-pulse"></i> Cơ hội mua sắm giá hời</span>
-                <h2 class="text-3xl font-extrabold tracking-tight text-stone-900 font-heading mt-1">Sản Phẩm Khuyến Mãi Cực Sốc</h2>
+                <span class="text-red-650 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-bolt-lightning text-amber-500 "></i> Ưu đãi đang có</span>
+                <h2 class="text-3xl font-extrabold tracking-tight text-stone-900 font-heading mt-1">Lựa chọn đẹp, giá tốt</h2>
             </div>
             <a href="{{ url_for('category', sale=1) }}" class="text-sm font-semibold text-red-700 hover:text-red-800 hover:underline flex items-center gap-1.5">
                 Xem tất cả khuyến mãi <i class="fa-solid fa-arrow-right-long"></i>
@@ -230,19 +97,19 @@
                 <!-- Product Card -->
                 <div class="product-card-glass flex flex-col relative group overflow-hidden">
                     <div class="absolute top-3 left-3 bg-red-600 text-white font-bold text-xs px-2.5 py-1 rounded-full z-10 shadow-md">
-                        GIẢM GIÁ
+                        Ưu đãi
                     </div>
-                    
+
                     <!-- Product Image -->
                     <div class="relative aspect-square overflow-hidden bg-stone-100">
                         {% if prod.image_path %}
-                            <img src="/{{ prod.image_path }}" alt="{{ prod.name }}" class="w-full h-full object-cover">
+                            <img src="/{{ prod.image_path }}" alt="{{ prod.name }}" loading="lazy" class="w-full h-full object-cover">
                         {% else %}
                             <div class="w-full h-full flex items-center justify-center text-stone-400 bg-stone-100">
                                 <i class="fa-regular fa-image text-4xl"></i>
                             </div>
                         {% endif %}
-                        
+
                         <!-- Hover Overlay -->
                         <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-10 gap-3">
                             <a href="{{ url_for('detail', product_id=prod.id) }}" class="bg-white text-stone-900 hover:bg-amber-800 hover:text-white w-11 h-11 rounded-full flex items-center justify-center shadow-lg transition-colors" title="Xem chi tiết">
@@ -263,12 +130,12 @@
                             </a>
                         </div>
                         <div class="mt-4 pt-4 border-t border-stone-100">
-                            <div class="flex items-baseline gap-2">
+                            <div class="flex flex-wrap items-baseline gap-2">
                                 <span class="text-lg font-extrabold text-red-650">{{ format_price(prod.sale_price) }}</span>
                                 <span class="text-xs text-stone-400 line-through">{{ format_price(prod.original_price) }}</span>
                             </div>
                             <a href="{{ url_for('detail', product_id=prod.id) }}" class="mt-4 w-full bg-red-50 text-red-700 hover:bg-red-600 hover:text-white text-center py-2 rounded-lg font-semibold text-xs tracking-wider transition-colors block uppercase">
-                                Xem Chi Tiết
+                                Xem chi tiết
                             </a>
                         </div>
                     </div>
@@ -280,12 +147,12 @@
 {% endif %}
 
 <!-- Latest Products Section -->
-<section class="py-16 bg-stone-50 border-b border-stone-200">
+<section class="latest-section product-section py-16 bg-stone-50 border-b border-stone-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col sm:flex-row justify-between items-baseline mb-10 gap-2">
             <div>
                 <span class="text-amber-700 font-bold text-xs uppercase tracking-wider">Góc học tập cho bé</span>
-                <h2 class="text-3xl font-extrabold tracking-tight text-stone-900 font-heading mt-1">Bàn Học Sinh Nổi Bật</h2>
+                <h2 class="text-3xl font-extrabold tracking-tight text-stone-900 font-heading mt-1">Góc học tập, thêm cảm hứng</h2>
             </div>
             <a href="{{ url_for('category', slug='ban-hoc-sinh') }}" class="text-sm font-semibold text-amber-700 hover:text-amber-800 hover:underline flex items-center gap-1.5">
                 Xem tất cả bàn học sinh <i class="fa-solid fa-arrow-right-long"></i>
@@ -300,13 +167,13 @@
                         <!-- Product Image -->
                         <div class="relative aspect-square overflow-hidden bg-stone-100">
                             {% if prod.image_path %}
-                                <img src="/{{ prod.image_path }}" alt="{{ prod.name }}" class="w-full h-full object-cover">
+                                <img src="/{{ prod.image_path }}" alt="{{ prod.name }}" loading="lazy" class="w-full h-full object-cover">
                             {% else %}
                                 <div class="w-full h-full flex items-center justify-center text-stone-400 bg-stone-100">
                                     <i class="fa-regular fa-image text-4xl"></i>
                                 </div>
                             {% endif %}
-                            
+
                             <!-- Hover Overlay -->
                             <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center z-10 gap-3">
                                 <a href="{{ url_for('detail', product_id=prod.id) }}" class="bg-white text-stone-900 hover:bg-amber-800 hover:text-white w-11 h-11 rounded-full flex items-center justify-center shadow-lg transition-colors" title="Xem chi tiết">
@@ -331,7 +198,7 @@
                                     {{ format_price(0) }}
                                 </span>
                                 <a href="{{ url_for('detail', product_id=prod.id) }}" class="mt-4 w-full bg-stone-100 text-stone-700 hover:bg-amber-700 hover:text-white text-center py-2 rounded-lg font-semibold text-xs tracking-wider transition-colors block uppercase">
-                                    Xem Chi Tiết
+                                    Xem chi tiết
                                 </a>
                             </div>
                         </div>
@@ -348,12 +215,12 @@
 </section>
 
 <!-- Brand Introduction Section -->
-<section class="py-20 bg-white">
+<section class="about-section py-20 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div class="space-y-6">
                 <span class="text-amber-700 font-bold uppercase tracking-widest text-xs">Về chúng tôi</span>
-                <h2 class="text-3xl sm:text-4xl font-extrabold text-stone-900 font-heading">Nội Thất Bảo Khang – Điểm Nhấn Không Gian Hoàn Hảo</h2>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-stone-900 font-heading">Nội thất vừa vặn với cách bạn sống.</h2>
                 <p class="text-stone-600 text-sm leading-relaxed">
                     Được hình thành từ đội ngũ kỹ sư thiết kế sáng tạo và thợ mộc tay nghề cao, Nội Thất Bảo Khang đã mang tới hàng nghìn sản phẩm nội thất cao cấp cho văn phòng làm việc và không gian gia đình trên khắp địa bàn TP.HCM và các tỉnh lân cận.
                 </p>
@@ -371,10 +238,10 @@
                     </div>
                 </div>
             </div>
-            
+
             <div class="relative">
                 <div class="absolute -inset-4 bg-amber-50 rounded-2xl -rotate-2 transform scale-95 z-0"></div>
-                <img src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=800&q=80" alt="Xưởng sản xuất Nội Thất Bảo Khang" 
+                <img src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=800&q=80" alt="Không gian bếp tham khảo với thiết kế hiện đại"
                     class="rounded-2xl shadow-xl w-full h-[400px] object-cover relative z-10">
             </div>
         </div>
