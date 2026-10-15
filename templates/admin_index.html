@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Trị Hệ Thống - {{ brand_name }}</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="text-stone-850 min-h-screen flex flex-col md:flex-row">
+
+    <!-- Sidebar Navigation (Dark Glassmorphism) -->
+    <aside class="w-full md:w-64 glass-panel-dark text-stone-300 flex-shrink-0 flex flex-col border-r border-white/10 relative z-30">
+        <div class="h-20 flex items-center justify-center border-b border-white/10 px-6 gap-3">
+            <img class="h-10 w-auto object-contain bg-white/10 p-1 rounded-xl border border-white/20" src="/{{ get_logo_path() }}" alt="{{ brand_name }}">
+            <div class="flex flex-col">
+                <span class="text-white text-sm font-extrabold font-heading leading-tight">{{ brand_name }}</span>
+                <span class="text-[9px] uppercase tracking-widest text-amber-500 font-bold leading-none">ADMIN PANEL</span>
+            </div>
+        </div>
+        
+        <nav class="flex-grow py-6 px-4 space-y-2 text-xs font-bold uppercase tracking-wider">
+            <a href="{{ url_for('admin_dashboard') }}" class="flex items-center justify-between px-4 py-3.5 rounded-xl transition-all bg-white/10 text-white border border-white/10 shadow-md">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-chart-line text-base w-5 text-amber-500"></i>
+                    <span>Thống Kê</span>
+                </div>
+            </a>
+            
+            <a href="{{ url_for('admin_orders') }}" class="flex items-center justify-between px-4 py-3.5 rounded-xl transition-all text-stone-300 hover:bg-white/5 hover:text-white border border-transparent hover:border-white/5">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-receipt text-base w-5 text-stone-400"></i>
+                    <span>Đơn Hàng</span>
+                </div>
+            </a>
+
+            <a href="{{ url_for('admin_products') }}" class="flex items-center justify-between px-4 py-3.5 rounded-xl transition-all text-stone-300 hover:bg-white/5 hover:text-white border border-transparent hover:border-white/5">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-couch text-base w-5 text-stone-400"></i>
+                    <span>Sản Phẩm</span>
+                </div>
+            </a>
+
+            <a href="{{ url_for('admin_users') }}" class="flex items-center justify-between px-4 py-3.5 rounded-xl transition-all text-stone-300 hover:bg-white/5 hover:text-white border border-transparent hover:border-white/5">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-users-gear text-base w-5 text-stone-400"></i>
+                    <span>Tài Khoản</span>
+                </div>
+            </a>
+
+            <a href="{{ url_for('admin_chat') }}" class="flex items-center justify-between px-4 py-3.5 rounded-xl transition-all text-stone-300 hover:bg-white/5 hover:text-white border border-transparent hover:border-white/5">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-comments text-base w-5 text-stone-400"></i>
+                    <span>Quản Lý Chat</span>
+                </div>
+            </a>
+        </nav>
+
+        <div class="border-t border-white/10 p-4 flex items-center justify-between text-2xs font-bold">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-amber-600/20 text-amber-500 flex items-center justify-center font-bold border border-amber-500/20">
+                    A
+                </div>
+                <div>
+                    <span class="text-stone-250 block leading-tight">{{ session.get('user_fullname', 'Quản trị viên') }}</span>
+                    <span class="text-stone-500 text-[9px] uppercase tracking-widest block mt-0.5">Administrator</span>
+                </div>
+            </div>
+            <a href="{{ url_for('logout') }}" class="text-stone-500 hover:text-red-500 transition-colors" title="Đăng xuất">
+                <i class="fa-solid fa-right-from-bracket text-sm"></i>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Content Workspace -->
+    <div class="flex-grow flex flex-col min-w-0">
+        <header class="h-20 bg-white/40 border-b border-stone-200/50 flex items-center justify-between px-8 backdrop-blur-md">
+            <div class="flex items-center gap-2 text-stone-500 font-bold text-[10px] uppercase tracking-widest">
+                <a href="{{ url_for('index') }}" target="_blank" class="hover:text-amber-800 flex items-center gap-1.5">
+                    <i class="fa-solid fa-globe"></i> Xem trang bán hàng <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                </a>
+            </div>
+        </header>
+
+        <main class="flex-grow p-8">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, msg in messages %}
+                        <div class="{% if category == 'success' %}bg-green-50/90 border-l-4 border-green-500 text-green-700{% else %}bg-red-50/90 border-l-4 border-red-500 text-red-700{% endif %} p-4 rounded-xl shadow-sm mb-6 flex items-center justify-between glass-panel">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid {% if category == 'success' %}fa-circle-check text-green-500{% else %}fa-circle-xmark text-red-500{% endif %}"></i>
+                                <p class="text-sm font-semibold">{{ msg }}</p>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="space-y-8">
+                <div>
+                    <h1 class="text-3xl font-extrabold text-stone-900 font-heading">Bảng Thống Kê Quản Trị</h1>
+                    <p class="text-xs text-stone-500 uppercase tracking-widest font-bold mt-1">Tổng quan hoạt động bán hàng của Nội Thất Bảo Khang.</p>
+                </div>
+
+                <!-- Statistics Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="glass-panel bg-white/60 p-6 rounded-2xl flex items-center justify-between shadow-xl">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-bold text-stone-450 uppercase tracking-wider block">Tổng số đơn hàng</span>
+                            <span class="text-3xl font-extrabold text-stone-900 font-heading">{{ count_orders }}</span>
+                            <span class="text-3xs text-amber-800 font-bold block mt-1"><i class="fa-solid fa-clock mr-1"></i>{{ count_pending }} chờ xử lý</span>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-800 flex items-center justify-center text-lg border border-amber-500/20">
+                            <i class="fa-solid fa-receipt"></i>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel bg-white/60 p-6 rounded-2xl flex items-center justify-between shadow-xl">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-bold text-stone-450 uppercase tracking-wider block">Tổng sản phẩm</span>
+                            <span class="text-3xl font-extrabold text-stone-900 font-heading">{{ count_products }}</span>
+                            <span class="text-3xs text-stone-500 font-bold block mt-1"><a href="{{ url_for('admin_products') }}" class="underline hover:text-amber-800">Quản lý kho hàng &rarr;</a></span>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-800 flex items-center justify-center text-lg border border-blue-500/20">
+                            <i class="fa-solid fa-couch"></i>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel bg-white/60 p-6 rounded-2xl flex items-center justify-between shadow-xl">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-bold text-stone-450 uppercase tracking-wider block">Tài khoản khách</span>
+                            <span class="text-3xl font-extrabold text-stone-900 font-heading">{{ count_users }}</span>
+                            <span class="text-3xs text-stone-500 font-bold block mt-1"><a href="{{ url_for('admin_users') }}" class="underline hover:text-amber-800">Danh sách user &rarr;</a></span>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-green-500/10 text-green-800 flex items-center justify-center text-lg border border-green-500/20">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel bg-white/60 p-6 rounded-2xl flex items-center justify-between shadow-xl">
+                        <div class="space-y-1">
+                            <span class="text-[10px] font-bold text-stone-450 uppercase tracking-wider block">Doanh thu chốt</span>
+                            <span class="text-2xl font-extrabold text-stone-900 font-heading">{{ format_price(total_revenue) }}</span>
+                            <span class="text-3xs text-stone-500 font-bold block mt-1"><i class="fa-solid fa-circle-check text-green-600 mr-1"></i>Từ {{ count_completed }} đơn hoàn thành</span>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-800 flex items-center justify-center text-lg border border-purple-500/20">
+                            <i class="fa-solid fa-sack-dollar"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Recent Orders Table Inside Glass Box -->
+                    <div class="lg:col-span-2 glass-panel bg-white/60 rounded-2xl shadow-xl overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="h-16 px-6 border-b border-stone-200/50 flex items-center justify-between">
+                                <h3 class="font-bold text-stone-950 font-heading text-sm uppercase tracking-wider">Đơn Hàng Gần Đây</h3>
+                                <a href="{{ url_for('admin_orders') }}" class="text-2xs font-extrabold uppercase tracking-widest text-amber-850 hover:text-amber-900 hover:underline">Xem tất cả &rarr;</a>
+                            </div>
+                            
+                            {% if recent_orders %}
+                                <table class="w-full text-left text-xs border-collapse">
+                                    <thead>
+                                        <tr class="bg-white/30 text-3xs font-extrabold text-stone-500 uppercase border-b border-stone-200/50">
+                                            <th class="py-4 px-6">Mã Đơn</th>
+                                            <th class="py-4 px-6">Khách hàng</th>
+                                            <th class="py-4 px-6">Số điện thoại</th>
+                                            <th class="py-4 px-6">Tổng tiền</th>
+                                            <th class="py-4 px-6 text-center">Trạng thái</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-stone-200/50">
+                                        {% for ord in recent_orders %}
+                                            <tr class="hover:bg-white/30 transition-colors">
+                                                <td class="py-4 px-6 font-bold text-stone-900">#{{ ord.id }}</td>
+                                                <td class="py-4 px-6 font-semibold text-stone-700">{{ ord.customer_name }}</td>
+                                                <td class="py-4 px-6 text-stone-500 font-semibold">{{ ord.customer_phone }}</td>
+                                                <td class="py-4 px-6 font-extrabold text-stone-900">{{ format_price(ord.total_amount) }}</td>
+                                                <td class="py-4 px-6 text-center">
+                                                    {% if ord.status == 'pending' %}
+                                                        <span class="bg-amber-100/80 text-amber-900 text-3xs px-2.5 py-1 rounded-full font-extrabold uppercase tracking-wider border border-amber-200/30">Chờ xử lý</span>
+                                                    {% elif ord.status == 'processing' %}
+                                                        <span class="bg-blue-100/80 text-blue-900 text-3xs px-2.5 py-1 rounded-full font-extrabold uppercase tracking-wider border border-blue-200/30">Đang làm</span>
+                                                    {% elif ord.status == 'completed' %}
+                                                        <span class="bg-green-100/80 text-green-900 text-3xs px-2.5 py-1 rounded-full font-extrabold uppercase tracking-wider border border-green-200/30">Xong</span>
+                                                    {% else %}
+                                                        <span class="bg-stone-200/80 text-stone-600 text-3xs px-2.5 py-1 rounded-full font-extrabold uppercase tracking-wider border border-stone-300/30">Hủy</span>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            {% else %}
+                                <p class="p-6 text-stone-500 text-xs italic">Chưa có đơn hàng nào.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Quick Access Links Inside Glass Box -->
+                    <div class="glass-panel bg-white/60 p-6 rounded-2xl shadow-xl space-y-6">
+                        <h3 class="font-bold text-stone-955 font-heading border-b border-stone-200/50 pb-2.5 text-sm uppercase tracking-wider">Hệ Thống Lối Tắt</h3>
+                        
+                        <div class="grid grid-cols-1 gap-4">
+                            <a href="{{ url_for('admin_products', action='add_new') }}" class="flex items-center gap-3.5 p-4 rounded-xl bg-white/40 border border-white/20 hover:border-amber-700/50 hover:bg-white/80 group transition-all shadow-sm">
+                                <div class="w-10 h-10 rounded-xl bg-amber-600/10 text-amber-700 flex items-center justify-center text-sm font-bold flex-shrink-0 group-hover:bg-amber-800 group-hover:text-white transition-colors border border-amber-600/10">
+                                    <i class="fa-solid fa-plus"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-bold text-stone-900">Thêm sản phẩm mới</h4>
+                                    <p class="text-[10px] text-stone-450 font-semibold mt-0.5">Upload ảnh sản phẩm lên database</p>
+                                </div>
+                            </a>
+
+                            <a href="{{ url_for('admin_orders') }}" class="flex items-center gap-3.5 p-4 rounded-xl bg-white/40 border border-white/20 hover:border-amber-700/50 hover:bg-white/80 group transition-all shadow-sm">
+                                <div class="w-10 h-10 rounded-xl bg-amber-600/10 text-amber-700 flex items-center justify-center text-sm font-bold flex-shrink-0 group-hover:bg-amber-800 group-hover:text-white transition-colors border border-amber-600/10">
+                                    <i class="fa-solid fa-truck-ramp-box"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-bold text-stone-900">Duyệt đơn hàng mới</h4>
+                                    <p class="text-[10px] text-stone-450 font-semibold mt-0.5">Cập nhật tiến trình sản xuất, giao hàng</p>
+                                </div>
+                            </a>
+
+                            <a href="{{ url_for('index') }}" target="_blank" class="flex items-center gap-3.5 p-4 rounded-xl bg-white/40 border border-white/20 hover:border-amber-700/50 hover:bg-white/80 group transition-all shadow-sm">
+                                <div class="w-10 h-10 rounded-xl bg-amber-600/10 text-amber-700 flex items-center justify-center text-sm font-bold flex-shrink-0 group-hover:bg-amber-800 group-hover:text-white transition-colors border border-amber-600/10">
+                                    <i class="fa-solid fa-eye"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-bold text-stone-900">Trang chủ bán hàng</h4>
+                                    <p class="text-[10px] text-stone-450 font-semibold mt-0.5">Mở giao diện khách hàng</p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <footer class="h-14 border-t border-stone-200/50 bg-white/40 flex items-center justify-between px-8 text-2xs font-bold text-stone-500 backdrop-blur-md">
+            <span>&copy; 2026 {{ brand_name }}. Quản Trị Hệ Thống.</span>
+            <span>Version 1.1.0</span>
+        </footer>
+    </div>
+</body>
+</html>

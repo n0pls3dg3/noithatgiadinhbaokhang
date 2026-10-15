@@ -1,0 +1,19 @@
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# Runtime data and media (remain on VPS)
+data/
+uploads/
+*.log
+*.bak
+*.zip
+*.tar.gz
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+.DS_Store
