@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thêm sản phẩm hàng loạt - {{ brand_name }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='bulk-products.css') }}?v=1">
+</head>
+<body>
+<header class="bulk-header"><a href="{{ url_for('admin_products') }}">← Quản lý sản phẩm</a><strong>{{ brand_name }}</strong></header>
+<main class="bulk-main">
+<div class="bulk-heading"><p>Quản lý sản phẩm</p><h1>Thêm nhiều sản phẩm, một lần lưu.</h1><p>Gom các ảnh của cùng một sản phẩm vào một nhóm. Tên và mã được đánh số tự động theo danh mục.</p></div>
+{% if load_error %}<div class="notice error" role="alert">Chưa tải được danh mục. Vui lòng tải lại trang sau ít phút.</div>{% endif %}
+<div id="bulk-status" class="notice" role="status" aria-live="polite" hidden></div>
+<form id="bulk-form" action="{{ url_for('bulk_products.save') }}" method="post" enctype="multipart/form-data">
+<fieldset id="bulk-fields" {% if load_error %}disabled{% endif %}>
+<section class="bulk-settings" aria-labelledby="settings-title"><h2 id="settings-title">Chọn danh mục</h2>
+<label for="bulk-category">Các sản phẩm trong lô này thuộc danh mục</label>
+<select id="bulk-category" name="category_id" required><option value="">Chọn danh mục…</option>{% for category in categories %}<option value="{{ category.id }}">{{ category.name }}</option>{% endfor %}</select>
+<p id="numbering-hint">Chọn danh mục để xem tên và số tiếp theo.</p><p class="fine-print">Giá: Liên hệ · Mô tả: dùng nội dung mặc định của website. Số hiển thị là dự kiến; số chính thức được xác định lúc lưu để tránh trùng.</p></section>
+<section aria-labelledby="groups-title"><div class="groups-toolbar"><div><h2 id="groups-title">Nhóm ảnh sản phẩm</h2><p>Mỗi nhóm là một sản phẩm. Ảnh đầu tiên là ảnh đại diện.</p></div><button type="button" id="add-group" class="secondary">+ Tạo nhóm sản phẩm</button></div>
+<p class="limits">Tối đa 30 sản phẩm/lô, 10 ảnh/sản phẩm. Nhận JPG, PNG, WebP; mỗi ảnh tối đa 8 MB, cả lô tối đa 80 MB.</p>
+<div id="product-groups"></div></section>
+<div class="bulk-submit"><p id="batch-summary">Chưa có ảnh được chọn.</p><button type="submit" id="save-batch" class="primary">Lưu toàn bộ sản phẩm</button></div>
+</fieldset></form>
+<noscript><p class="notice error">Cần bật JavaScript để chia nhóm ảnh và tải lên.</p></noscript>
+</main>
+<script id="bulk-config" type="application/json">{{ {'categories':categories,'csrf':csrf_token}|tojson }}</script>
+<script src="{{ url_for('static', filename='bulk-products.js') }}?v=1" defer></script>
+</body>
+</html>

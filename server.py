@@ -503,7 +503,7 @@ def index():
         
         # 1. Fetch sale products
         cursor.execute("""
-            SELECT p.*, (SELECT TOP 1 image_path FROM ProductImages WHERE product_id = p.id) as image_path 
+            SELECT p.*, (SELECT TOP 1 image_path FROM ProductImages WHERE product_id = p.id ORDER BY id) as image_path
             FROM Products p 
             WHERE p.is_sale = 1 
             ORDER BY p.id DESC
@@ -512,7 +512,7 @@ def index():
 
         # 2. Fetch Bàn học sinh products for featured section
         cursor.execute("""
-            SELECT p.*, (SELECT TOP 1 image_path FROM ProductImages WHERE product_id = p.id) as image_path 
+            SELECT p.*, (SELECT TOP 1 image_path FROM ProductImages WHERE product_id = p.id ORDER BY id) as image_path
             FROM Products p 
             INNER JOIN Categories c ON p.category_id = c.id
             WHERE c.slug = 'ban-hoc-sinh'
@@ -537,7 +537,7 @@ def index():
             category_products = []
             cursor.execute("""
                 SELECT TOP 3 p.*, c.name as category_name, c.slug as category_slug,
-                       (SELECT TOP 1 image_path FROM ProductImages WHERE product_id = p.id) as image_path
+                       (SELECT TOP 1 image_path FROM ProductImages WHERE product_id = p.id ORDER BY id) as image_path
                 FROM Products p
                 INNER JOIN Categories c ON p.category_id = c.id
                 WHERE p.category_id = %s
@@ -651,7 +651,7 @@ def category():
         # To handle OFFSET in SQL Server, we can use ROW_NUMBER or OFFSET FETCH (SQL Server 2012+)
         select_sql = f"""
             SELECT p.*, c.name as category_name,
-                   (SELECT TOP 1 image_path FROM ProductImages WHERE product_id = p.id) as image_path
+                   (SELECT TOP 1 image_path FROM ProductImages WHERE product_id = p.id ORDER BY id) as image_path
             FROM Products p
             LEFT JOIN Categories c ON p.category_id = c.id
             {where_sql}
@@ -697,7 +697,7 @@ def detail(product_id):
         product = cursor.fetchone()
         
         if product:
-            cursor.execute("SELECT * FROM ProductImages WHERE product_id = %s", (product_id,))
+            cursor.execute("SELECT * FROM ProductImages WHERE product_id = %s ORDER BY id", (product_id,))
             images = cursor.fetchall()
         conn.close()
     except Exception as e:
@@ -726,7 +726,7 @@ def cart_add():
             conn = get_db_connection()
             cursor = conn.cursor(as_dict=True)
             cursor.execute("""
-                SELECT p.*, (SELECT TOP 1 image_path FROM ProductImages WHERE product_id = p.id) as image_path 
+                SELECT p.*, (SELECT TOP 1 image_path FROM ProductImages WHERE product_id = p.id ORDER BY id) as image_path
                 FROM Products p 
                 WHERE p.id = %s
             """, (p_id,))
@@ -1210,7 +1210,7 @@ def admin_products():
         # Fetch prods
         cursor.execute("""
             SELECT p.*, c.name as category_name,
-                   (SELECT TOP 1 image_path FROM ProductImages WHERE product_id = p.id) as image_path
+                   (SELECT TOP 1 image_path FROM ProductImages WHERE product_id = p.id ORDER BY id) as image_path
             FROM Products p
             LEFT JOIN Categories c ON p.category_id = c.id
             ORDER BY p.id DESC
@@ -1659,6 +1659,10 @@ def run_video_sync():
     except Exception as e:
         print(f"Error scanning construction videos: {e}", file=sys.stderr)
 
+
+# Grouped uploads use the existing database connection and admin session.
+from bulk_products import register_bulk_products
+register_bulk_products(app, get_db_connection, STANDARD_DESCRIPTION, HOTLINE_DISPLAY)
 
 if __name__ == '__main__':
     # Initialize DB schemas on startup

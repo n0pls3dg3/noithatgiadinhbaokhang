@@ -104,10 +104,13 @@
                         <h1 class="text-3xl font-extrabold text-stone-900 font-heading">Quản Lý Sản Phẩm</h1>
                         <p class="text-xs text-stone-500 uppercase tracking-widest font-bold mt-1">Cập nhật kho sản phẩm nội thất trong hệ thống.</p>
                     </div>
+                    <div class="flex flex-wrap gap-3">
+                    <a href="{{ url_for('bulk_products.page') }}" class="bg-red-800 hover:bg-red-900 text-white font-bold py-3 px-6 rounded-xl text-xs flex items-center gap-2"><i class="fa-solid fa-images" aria-hidden="true"></i> Thêm hàng loạt</a>
                     <button onclick="toggleAddModal(true)" 
                         class="bg-amber-800 hover:bg-amber-900 text-white font-bold py-3 px-6 rounded-xl text-xs transition-all flex items-center gap-2 shadow-lg font-heading uppercase tracking-wider active:scale-95">
                         <i class="fa-solid fa-plus"></i> Thêm Sản Phẩm Mới
                     </button>
+                    </div>
                 </div>
 
                 <!-- Products Table inside Glass Panel -->
