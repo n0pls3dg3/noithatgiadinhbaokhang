@@ -53,7 +53,7 @@
                                         <div class="flex items-center gap-3.5">
                                             <div class="w-16 h-16 rounded-xl overflow-hidden border border-white/40 bg-white/40 flex-shrink-0">
                                                 {% if item.image_path %}
-                                                    <img src="/{{ item.image_path }}" alt="{{ item.name }}" class="w-full h-full object-cover">
+                                                    <img src="{{ media_url(item.image_path) }}" alt="{{ item.name }}" class="w-full h-full object-cover">
                                                 {% else %}
                                                     <div class="w-full h-full flex items-center justify-center text-stone-400">
                                                         <i class="fa-regular fa-image text-xl"></i>

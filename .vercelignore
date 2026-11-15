@@ -1,0 +1,11 @@
+.git
+data
+uploads
+tests
+*.bak
+*.log
+*.sql
+*.env
+.env*
+index.html
+style.css

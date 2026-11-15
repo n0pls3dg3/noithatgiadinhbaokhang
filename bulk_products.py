@@ -7,11 +7,12 @@ import shutil
 import tempfile
 import uuid
 import warnings
+import os
 from pathlib import Path
 
 from flask import Blueprint, current_app, jsonify, redirect, render_template, request, session, url_for
-from PIL import Image, UnidentifiedImageError
 from werkzeug.exceptions import RequestEntityTooLarge
+from cloud_backend import put_media
 
 CATEGORY_RULES = {
     'ban-van-phong': ('BVP', 'Bàn văn phòng'),
@@ -77,6 +78,7 @@ def register_bulk_products(app, get_connection, default_description, hotline_dis
 
     @bp.route('/admin/products/bulk', methods=['POST'])
     def save():
+        from PIL import Image, UnidentifiedImageError
         token = request.headers.get('X-CSRF-Token', '')
         if not token or not hmac.compare_digest(token, session.get('bulk_csrf', '')):
             return jsonify(error='Phiên biểu mẫu không hợp lệ. Mở lại trang quản trị rồi thử lại.'), 403
@@ -144,7 +146,8 @@ def register_bulk_products(app, get_connection, default_description, hotline_dis
             cursor.execute('SELECT code FROM Products WITH (UPDLOCK, HOLDLOCK) WHERE code LIKE %s', (prefix + '%',))
             number = next_number([row['code'] for row in cursor.fetchall()], prefix)
             uploads_dir = Path(app.root_path) / 'data' / 'uploads'
-            uploads_dir.mkdir(parents=True, exist_ok=True)
+            if not os.environ.get('BLOB_READ_WRITE_TOKEN'):
+                uploads_dir.mkdir(parents=True, exist_ok=True)
             created = []
             batch_id = uuid.uuid4().hex
             for index, images in enumerate(staged_groups):
@@ -159,8 +162,12 @@ def register_bulk_products(app, get_connection, default_description, hotline_dis
                 for image_index, (staged_path, extension) in enumerate(images, 1):
                     filename = f'{code}_{batch_id}_{image_index:03d}.{extension}'
                     destination = uploads_dir / filename
-                    saved_paths.append(destination)
-                    shutil.copyfile(staged_path, destination)
+                    if os.environ.get('BLOB_READ_WRITE_TOKEN'):
+                        with open(staged_path, 'rb') as source:
+                            put_media(f'data/uploads/{filename}', source)
+                    else:
+                        saved_paths.append(destination)
+                        shutil.copyfile(staged_path, destination)
                     cursor.execute('INSERT INTO ProductImages (product_id,image_path) VALUES (%s,%s)',
                                    (product_id, f'data/uploads/{filename}'))
                 created.append(dict(id=product_id, code=code, name=name, images=len(images)))

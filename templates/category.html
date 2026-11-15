@@ -159,7 +159,7 @@
                             
                             <div class="relative aspect-square overflow-hidden bg-stone-100">
                                 {% if prod.image_path %}
-                                    <img src="/{{ prod.image_path }}" alt="{{ prod.name }}" class="w-full h-full object-cover">
+                                    <img src="{{ media_url(prod.image_path) }}" alt="{{ prod.name }}" class="w-full h-full object-cover">
                                 {% else %}
                                     <div class="w-full h-full flex items-center justify-center text-stone-400 bg-stone-100">
                                         <i class="fa-regular fa-image text-3xl"></i>

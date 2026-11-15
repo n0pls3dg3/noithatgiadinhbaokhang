@@ -40,7 +40,7 @@
             <div class="collection-products">
                 {% for prod in group.products %}
                 <a class="collection-product" href="{{ url_for('detail', product_id=prod.id) }}">
-                    <div class="collection-product-image">{% if prod.image_path %}<img src="/{{ prod.image_path }}" alt="{{ prod.name }}" loading="lazy" width="500" height="400">{% else %}<i class="fa-regular fa-image" aria-hidden="true"></i>{% endif %}</div>
+                    <div class="collection-product-image">{% if prod.image_path %}<img src="{{ media_url(prod.image_path) }}" alt="{{ prod.name }}" loading="lazy" width="500" height="400">{% else %}<i class="fa-regular fa-image" aria-hidden="true"></i>{% endif %}</div>
                     <div class="collection-product-info"><span>{{ group.name }}</span><h4>{{ prod.name }}</h4></div>
                 </a>
                 {% endfor %}
@@ -121,7 +121,7 @@
                     <!-- Product Image -->
                     <div class="relative aspect-square overflow-hidden bg-stone-100">
                         {% if prod.image_path %}
-                            <img src="/{{ prod.image_path }}" alt="{{ prod.name }}" loading="lazy" class="w-full h-full object-cover">
+                            <img src="{{ media_url(prod.image_path) }}" alt="{{ prod.name }}" loading="lazy" class="w-full h-full object-cover">
                         {% else %}
                             <div class="w-full h-full flex items-center justify-center text-stone-400 bg-stone-100">
                                 <i class="fa-regular fa-image text-4xl"></i>

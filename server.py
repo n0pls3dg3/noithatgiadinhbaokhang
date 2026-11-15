@@ -8,25 +8,27 @@ import math
 from hashlib import sha256
 from werkzeug.utils import secure_filename
 from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify, send_from_directory
-import pymssql
+if not os.environ.get('DATABASE_URL'):
+    import pymssql
+from cloud_backend import Connection, media_url, put_media
 from mail_helper import send_order_notification_email, format_price, EMAIL_RECEIVER, HOTLINE_DISPLAY, OFFICE_ADDRESS
 
 app = Flask(__name__)
 app.secret_key = os.environ['SECRET_KEY']
 
 # Database Configuration
-DB_HOST = os.environ['DB_HOST']
-DB_PORT = os.environ['DB_PORT']
-DB_USER = os.environ['DB_USER']
-DB_PASS = os.environ['DB_PASS']
-DB_NAME = os.environ['DB_NAME']
+DB_HOST = os.environ.get('DB_HOST', '')
+DB_PORT = os.environ.get('DB_PORT', '1433')
+DB_USER = os.environ.get('DB_USER', '')
+DB_PASS = os.environ.get('DB_PASS', '')
+DB_NAME = os.environ.get('DB_NAME', '')
 
 # SMTP Configuration for Email Notifications
-SMTP_SERVER = os.environ['SMTP_SERVER']
-SMTP_PORT = int(os.environ['SMTP_PORT'])
-SMTP_USER = os.environ['SMTP_USER']
-SMTP_PASSWORD = os.environ['SMTP_PASSWORD']
-NOTIFICATION_RECEIVER = os.environ['NOTIFICATION_RECEIVER']
+SMTP_SERVER = os.environ.get('SMTP_SERVER', '')
+SMTP_PORT = int(os.environ.get('SMTP_PORT', '587'))
+SMTP_USER = os.environ.get('SMTP_USER', '')
+SMTP_PASSWORD = os.environ.get('SMTP_PASSWORD', '')
+NOTIFICATION_RECEIVER = os.environ.get('NOTIFICATION_RECEIVER', '')
 
 import threading
 import smtplib
@@ -34,6 +36,8 @@ from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 
 def send_notification_email_async(subject, html_content):
+    if os.environ.get('PREVIEW_MODE') == '1':
+        return
     def email_thread():
         if not SMTP_USER or not SMTP_PASSWORD:
             return
@@ -53,7 +57,10 @@ def send_notification_email_async(subject, html_content):
             import sys
             print(f"Failed to send notification email: {e}", file=sys.stderr, flush=True)
             
-    threading.Thread(target=email_thread).start()
+    if os.environ.get('VERCEL'):
+        email_thread()
+    else:
+        threading.Thread(target=email_thread).start()
 
 # Active admin chat session tracking
 import time
@@ -78,6 +85,8 @@ def allowed_file(filename):
 
 # DB Connection Helper
 def get_db_connection(database_name=DB_NAME):
+    if os.environ.get('DATABASE_URL'):
+        return Connection(os.environ['DATABASE_URL'])
     return pymssql.connect(
         server=DB_HOST,
         port=DB_PORT,
@@ -91,7 +100,7 @@ def get_db_connection(database_name=DB_NAME):
 @app.context_processor
 def utility_processor():
     def get_logo_path():
-        dirs = ['logo ', 'logo']
+        dirs = ['logo', 'logo ']
         for d in dirs:
             path = os.path.join(app.root_path, d)
             if os.path.isdir(path):
@@ -103,6 +112,7 @@ def utility_processor():
         return 'logo /Picture1.jpg'  # Default fallback
         
     return dict(
+        media_url=media_url,
         format_price=format_price,
         get_logo_path=get_logo_path,
         brand_name=BRAND_NAME,
@@ -1180,7 +1190,7 @@ def admin_products():
             # Save files
             uploaded_count = 0
             uploads_dir = os.path.join(app.root_path, UPLOAD_FOLDER)
-            if not os.path.exists(uploads_dir):
+            if not os.environ.get('BLOB_READ_WRITE_TOKEN') and not os.path.exists(uploads_dir):
                 os.makedirs(uploads_dir)
                 
             for file in uploaded_files:
@@ -1188,7 +1198,10 @@ def admin_products():
                     ext = file.filename.rsplit('.', 1)[1].lower()
                     sec_name = f"{code}_{uploaded_count + 1}_{int(product_id)}.{ext}"
                     filepath = os.path.join(uploads_dir, sec_name)
-                    file.save(filepath)
+                    if os.environ.get('BLOB_READ_WRITE_TOKEN'):
+                        put_media(f'data/uploads/{sec_name}', file.stream)
+                    else:
+                        file.save(filepath)
                     
                     db_path = f"data/uploads/{sec_name}"
                     cursor.execute("INSERT INTO ProductImages (product_id, image_path) VALUES (%s, %s)", (product_id, db_path))
@@ -1349,6 +1362,11 @@ def chat_get_messages():
 
 @app.route('/api/chat/send', methods=['POST'])
 def chat_send_message():
+    if not get_current_chat_session():
+        return jsonify({'success': False, 'message': 'Chưa đăng ký phiên chat'}), 400
+    requested_session = request.form.get('session_id') or ((request.get_json(silent=True) or {}).get('session_id') if request.is_json else None)
+    if requested_session and not session.get('is_admin'):
+        return jsonify({'success': False, 'message': 'Không có quyền truy cập'}), 403
     file = None
     if 'file' in request.files:
         file = request.files['file']
@@ -1368,13 +1386,17 @@ def chat_send_message():
         if ext not in allowed_extensions:
             return jsonify({'success': False, 'message': 'Định dạng file không hỗ trợ. Chỉ cho phép PNG, JPG, JPEG, WEBP, GIF.'}), 400
             
-        os.makedirs('data/uploads/chat', exist_ok=True)
+        if not os.environ.get('BLOB_READ_WRITE_TOKEN'):
+            os.makedirs('data/uploads/chat', exist_ok=True)
         
         new_filename = f"{uuid.uuid4().hex}_{int(time.time())}.{ext}"
         save_path = os.path.join('data/uploads/chat', new_filename)
-        file.save(save_path)
+        if os.environ.get('BLOB_READ_WRITE_TOKEN'):
+            image_url = put_media(save_path, file.stream)
+        else:
+            file.save(save_path)
+            image_url = f"/uploads/chat/{new_filename}"
         
-        image_url = f"/uploads/chat/{new_filename}"
         message_type = 'image'
         message_text = request.form.get('message', '').strip() or 'Đã gửi một hình ảnh'
     else:
@@ -1614,6 +1636,8 @@ def admin_chat():
 # Custom static routes to serve data and logo folders directly from workspace
 @app.route('/data/<path:filename>')
 def serve_data_files(filename):
+    if os.environ.get('MEDIA_BASE_URL'):
+        return redirect(media_url('data/' + filename), code=302)
     return send_from_directory('data', filename)
 
 @app.route('/logo/<path:filename>')
@@ -1626,6 +1650,8 @@ def serve_logo_space_files(filename):
 
 @app.route('/uploads/<path:filename>')
 def serve_uploads(filename):
+    if os.environ.get('MEDIA_BASE_URL'):
+        return redirect(media_url('uploads/' + filename), code=302)
     return send_from_directory('uploads', filename)
 
 
@@ -1663,6 +1689,12 @@ def run_video_sync():
 # Grouped uploads use the existing database connection and admin session.
 from bulk_products import register_bulk_products
 register_bulk_products(app, get_db_connection, STANDARD_DESCRIPTION, HOTLINE_DISPLAY)
+
+@app.after_request
+def preview_headers(response):
+    if os.environ.get('PREVIEW_MODE') == '1':
+        response.headers['X-Robots-Tag'] = 'noindex, nofollow'
+    return response
 
 if __name__ == '__main__':
     # Initialize DB schemas on startup

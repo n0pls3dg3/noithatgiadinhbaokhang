@@ -27,17 +27,17 @@
                         <!-- Video Media Box -->
                         <div class="relative w-full aspect-video bg-stone-950 overflow-hidden group">
                             <!-- Background Video Element -->
-                            <video id="video-{{ video.id }}" src="/{{ video.video_path }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" preload="metadata"></video>
+                            <video id="video-{{ video.id }}" src="{{ media_url(video.video_path) }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" preload="metadata"></video>
                             
                             <!-- Liquid Play Overlay -->
-                            <div class="absolute inset-0 bg-black/35 flex items-center justify-center opacity-100 group-hover:bg-black/45 transition-all cursor-pointer" onclick="playInLightbox('/{{ video.video_path }}', '{{ video.video_name }}')">
+                            <div class="absolute inset-0 bg-black/35 flex items-center justify-center opacity-100 group-hover:bg-black/45 transition-all cursor-pointer" onclick="playInLightbox('{{ media_url(video.video_path) }}', '{{ video.video_name }}')">
                                 <span class="w-14 h-14 rounded-full bg-white/25 hover:bg-white/35 border border-white/50 flex items-center justify-center backdrop-blur-md transition-all transform group-hover:scale-110 shadow-xl text-white">
                                     <i class="fa-solid fa-play text-lg ml-1"></i>
                                 </span>
                             </div>
                             
                             <!-- Resize Expand Button -->
-                            <button class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center backdrop-blur-sm transition-all" title="Phóng to" onclick="playInLightbox('/{{ video.video_path }}', '{{ video.video_name }}')">
+                            <button class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center backdrop-blur-sm transition-all" title="Phóng to" onclick="playInLightbox('{{ media_url(video.video_path) }}', '{{ video.video_name }}')">
                                 <i class="fa-solid fa-expand text-2xs"></i>
                             </button>
                         </div>

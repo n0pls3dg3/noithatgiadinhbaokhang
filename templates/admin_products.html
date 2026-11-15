@@ -134,7 +134,7 @@
                                             <td class="py-3 px-6">
                                                 <div class="w-12 h-12 rounded-xl overflow-hidden border border-white/40 bg-white/40 flex items-center justify-center shadow-inner">
                                                     {% if prod.image_path %}
-                                                        <img src="/{{ prod.image_path }}" alt="thumb" class="w-full h-full object-cover">
+                                                        <img src="{{ media_url(prod.image_path) }}" alt="thumb" class="w-full h-full object-cover">
                                                     {% else %}
                                                         <i class="fa-regular fa-image text-stone-400"></i>
                                                     {% endif %}

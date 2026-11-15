@@ -8,12 +8,12 @@ from email.mime.text import MIMEText
 from email.header import Header
 
 # SMTP Configuration
-SMTP_HOST = os.environ['MAIL_SMTP_HOST']
-SMTP_PORT = int(os.environ['MAIL_SMTP_PORT'])
-SMTP_USER = os.environ['MAIL_SMTP_USER']
-SMTP_PASS = os.environ['MAIL_SMTP_PASS']
+SMTP_HOST = os.environ.get('MAIL_SMTP_HOST', '')
+SMTP_PORT = int(os.environ.get('MAIL_SMTP_PORT', '587'))
+SMTP_USER = os.environ.get('MAIL_SMTP_USER', '')
+SMTP_PASS = os.environ.get('MAIL_SMTP_PASS', '')
 
-EMAIL_RECEIVER = os.environ['MAIL_EMAIL_RECEIVER']
+EMAIL_RECEIVER = os.environ.get('MAIL_EMAIL_RECEIVER', 'noithatbaokhang@gmail.com')
 HOTLINE_DISPLAY = "0903 979 525"
 OFFICE_ADDRESS = "26 DCT 15, Phường Đông Hưng Thuận, TP.HCM"
 
@@ -34,6 +34,8 @@ def send_order_notification_email(order_details, items):
     :param items: list of dicts containing (code, name, quantity, sale_price, original_price, price_text)
     :return: bool indicating success or failure
     """
+    if os.environ.get('PREVIEW_MODE') == '1' or not SMTP_USER or not SMTP_PASS:
+        return False
     try:
         # Construct MIME Message
         msg = MIMEMultipart('alternative')

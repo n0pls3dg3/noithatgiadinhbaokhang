@@ -28,7 +28,7 @@
                 {% endif %}
                 
                 {% if images %}
-                    <img id="main-gallery-img" src="/{{ images[0].image_path }}" alt="{{ product.name }}" class="w-full h-full object-contain max-h-[450px]">
+                    <img id="main-gallery-img" src="{{ media_url(images[0].image_path) }}" alt="{{ product.name }}" class="w-full h-full object-contain max-h-[450px]">
                 {% else %}
                     <div class="w-full h-full flex items-center justify-center text-stone-400">
                         <i class="fa-regular fa-image text-7xl"></i>
@@ -40,9 +40,9 @@
             {% if images|length > 1 %}
                 <div class="flex items-center gap-3 overflow-x-auto py-2 no-scrollbar">
                     {% for img in images %}
-                        <button onclick="changeMainImage('/{{ img.image_path }}', this)" 
+                        <button onclick="changeMainImage('{{ media_url(img.image_path) }}', this)" 
                             class="w-20 h-20 rounded-2xl border bg-white/70 backdrop-blur-md p-1 transition-all flex-shrink-0 {% if loop.first %}border-amber-800 shadow-md transform -translate-y-0.5{% else %}border-white/30{% endif %}">
-                            <img src="/{{ img.image_path }}" alt="Hình {{ loop.index }}" class="w-full h-full object-cover rounded-xl">
+                            <img src="{{ media_url(img.image_path) }}" alt="Hình {{ loop.index }}" class="w-full h-full object-cover rounded-xl">
                         </button>
                     {% endfor %}
                 </div>
