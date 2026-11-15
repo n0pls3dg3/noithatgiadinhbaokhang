@@ -3,12 +3,16 @@ import os
 import re
 import ssl
 import mimetypes
+import queue
+import time
 from functools import lru_cache
 from urllib.parse import urlparse, unquote, quote
 
 import pg8000.dbapi
 import requests
 import sqlglot
+
+_connections = queue.LifoQueue(maxsize=4)
 
 
 @lru_cache(maxsize=256)
@@ -84,10 +88,28 @@ class Cursor:
 
 class Connection:
     def __init__(self, url):
-        u = urlparse(url)
-        self.raw = pg8000.dbapi.connect(user=unquote(u.username), password=unquote(u.password),
-            host=u.hostname, port=u.port or 5432, database=u.path.lstrip('/'),
-            ssl_context=ssl.create_default_context(), timeout=20)
+        self.closed = False
+        self.url = url
+        self.raw = None
+        while True:
+            try:
+                cached_url, expires, raw = _connections.get_nowait()
+            except queue.Empty:
+                break
+            if cached_url == url and expires > time.monotonic():
+                try:
+                    raw.cursor().execute('SELECT 1')
+                    self.raw = raw
+                    break
+                except Exception:
+                    raw.close()
+            else:
+                raw.close()
+        if self.raw is None:
+            u = urlparse(url)
+            self.raw = pg8000.dbapi.connect(user=unquote(u.username), password=unquote(u.password),
+                host=u.hostname, port=u.port or 5432, database=u.path.lstrip('/'),
+                ssl_context=ssl.create_default_context(), timeout=20)
         self.raw.autocommit = True
         self.last_id = None
 
@@ -95,7 +117,16 @@ class Connection:
     def autocommit(self, value): self.raw.autocommit = value
     def commit(self): self.raw.commit()
     def rollback(self): self.raw.rollback()
-    def close(self): self.raw.close()
+    def close(self):
+        if self.closed: return
+        self.closed = True
+        try:
+            if not self.raw.autocommit:
+                self.raw.rollback()
+            self.raw.autocommit = True
+            _connections.put_nowait((self.url, time.monotonic() + 90, self.raw))
+        except Exception:
+            self.raw.close()
 
 
 def media_url(path):

@@ -458,28 +458,25 @@ def run_import_seeding():
     print("Database seeding completed successfully.")
 
 # 3. Dynamic Sidebar Navigation Category Fetch
+_navigation_cache = (0, [])
 def get_navigation_categories():
-    categories = []
+    global _navigation_cache
+    if _navigation_cache[0] > time.monotonic():
+        return _navigation_cache[1]
+    conn = get_db_connection()
     try:
-        conn = get_db_connection()
-        cursor = conn.cursor()
-        
-        # Get parents
-        cursor.execute("SELECT id, name, slug FROM Categories WHERE parent_id IS NULL")
-        parents = cursor.fetchall()
-        for p_id, p_name, p_slug in parents:
-            cursor.execute("SELECT id, name, slug FROM Categories WHERE parent_id = %s", (p_id,))
-            children = [{"id": r[0], "name": r[1], "slug": r[2]} for r in cursor.fetchall()]
-            categories.append({
-                "id": p_id,
-                "name": p_name,
-                "slug": p_slug,
-                "children": children
-            })
+        cursor = conn.cursor(as_dict=True)
+        cursor.execute('SELECT id, name, slug, parent_id FROM Categories ORDER BY id')
+        rows = cursor.fetchall()
+        categories = []
+        for parent in rows:
+            if parent['parent_id'] is None:
+                categories.append(dict(id=parent['id'], name=parent['name'], slug=parent['slug'],
+                    children=[dict(id=c['id'], name=c['name'], slug=c['slug']) for c in rows if c['parent_id'] == parent['id']]))
+        _navigation_cache = (time.monotonic() + 60, categories)
+        return categories
+    finally:
         conn.close()
-    except Exception:
-        pass
-    return categories
 
 # Register Navigation helper on template load
 @app.context_processor
@@ -530,40 +527,29 @@ def index():
         """)
         latest_products = cursor.fetchall()[:8]
 
-        # Build the synchronized homepage strip from product-bearing leaf categories.
-        # The leaf fallback keeps older production databases visible when parent_id
-        # was not populated during their original import.
+        # Fetch each category's three newest products in a single database query.
         cursor.execute("""
-            SELECT c.id, c.name, c.slug
-            FROM Categories c
-            WHERE EXISTS (SELECT 1 FROM Products p WHERE p.category_id = c.id)
-              AND NOT EXISTS (
-                  SELECT 1 FROM Categories child WHERE child.parent_id = c.id
-              )
-            ORDER BY COALESCE(c.parent_id, c.id), c.id
+            WITH RankedProducts AS (
+                SELECT p.*, c.name AS category_name, c.slug AS category_slug,
+                    COALESCE(c.parent_id, c.id) AS parent_sort,
+                    ROW_NUMBER() OVER (PARTITION BY p.category_id ORDER BY p.id DESC) AS category_rank,
+                    (SELECT TOP 1 image_path FROM ProductImages WHERE product_id=p.id ORDER BY id) AS image_path
+                FROM Products p INNER JOIN Categories c ON p.category_id=c.id
+                WHERE NOT EXISTS (SELECT 1 FROM Categories child WHERE child.parent_id=c.id)
+            )
+            SELECT * FROM RankedProducts WHERE category_rank <= 3
+            ORDER BY parent_sort, category_id, id DESC
         """)
-        leaf_categories = cursor.fetchall()
-        for category in leaf_categories:
-            category_products = []
-            cursor.execute("""
-                SELECT TOP 3 p.*, c.name as category_name, c.slug as category_slug,
-                       (SELECT TOP 1 image_path FROM ProductImages WHERE product_id = p.id ORDER BY id) as image_path
-                FROM Products p
-                INNER JOIN Categories c ON p.category_id = c.id
-                WHERE p.category_id = %s
-                ORDER BY p.id DESC
-            """, (category['id'],))
-            for product in cursor.fetchall():
-                product['featured_category_name'] = category['name']
-                product['featured_category_slug'] = category['slug']
-                featured_products.append(product)
-                category_products.append(product)
-            if category_products:
-                featured_category_groups.append({
-                    'name': category['name'],
-                    'slug': category['slug'],
-                    'products': category_products
-                })
+        groups = {}
+        for product in cursor.fetchall():
+            product['featured_category_name'] = product['category_name']
+            product['featured_category_slug'] = product['category_slug']
+            featured_products.append(product)
+            key = product['category_id']
+            if key not in groups:
+                groups[key] = dict(name=product['category_name'], slug=product['category_slug'], products=[])
+            groups[key]['products'].append(product)
+        featured_category_groups = list(groups.values())
         conn.close()
     except Exception as e:
         print(f"Error fetching home prods: {e}", file=sys.stderr)
