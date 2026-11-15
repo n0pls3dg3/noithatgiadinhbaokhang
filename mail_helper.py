@@ -3,6 +3,7 @@
 
 import os
 import smtplib
+import ssl
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.header import Header
@@ -40,7 +41,7 @@ def send_order_notification_email(order_details, items):
         # Construct MIME Message
         msg = MIMEMultipart('alternative')
         msg['Subject'] = Header(f"Đơn hàng mới #{order_details['id']} - {order_details['customer_name']}", 'utf-8')
-        msg['From'] = f"Nội Thất Bảo Khang <no-reply@noithatbaokhang.com>"
+        msg['From'] = f"Nội Thất Bảo Khang <{SMTP_USER}>"
         msg['To'] = EMAIL_RECEIVER
 
         # Build HTML content
@@ -141,11 +142,12 @@ def send_order_notification_email(order_details, items):
         msg.attach(MIMEText(html_content, 'html', 'utf-8'))
 
         # Connect to SMTP Server
-        server = smtplib.SMTP(SMTP_HOST, SMTP_PORT)
-        server.starttls()
-        server.login(SMTP_USER, SMTP_PASS)
-        server.sendmail(SMTP_USER, to_email, msg.as_string())
-        server.quit()
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=15) as server:
+            server.ehlo()
+            server.starttls(context=ssl.create_default_context())
+            server.ehlo()
+            server.login(SMTP_USER, SMTP_PASS)
+            server.sendmail(SMTP_USER, EMAIL_RECEIVER, msg.as_string())
         return True
     except Exception as e:
         # Non-blocking log, fallback safely

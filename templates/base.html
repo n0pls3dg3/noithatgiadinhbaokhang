@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}{% endblock %} - {{ brand_name }}</title>
+    <link rel="canonical" href="{{ canonical_url }}">
+    <meta name="description" content="{% block meta_description %}Nội thất Bảo Khang: nội thất gia đình và văn phòng tại TP.HCM, tư vấn thiết kế, giao hàng và lắp đặt tận nơi.{% endblock %}">
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="/{{ get_logo_path() }}">
     <!-- Tailwind CSS CDN -->

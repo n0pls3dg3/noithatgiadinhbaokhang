@@ -10,7 +10,7 @@ from werkzeug.utils import secure_filename
 from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify, send_from_directory
 if not os.environ.get('DATABASE_URL'):
     import pymssql
-from cloud_backend import Connection, media_url, put_media
+from cloud_backend import Connection, ChatPresence, media_url, put_media
 from mail_helper import send_order_notification_email, format_price, EMAIL_RECEIVER, HOTLINE_DISPLAY, OFFICE_ADDRESS
 
 app = Flask(__name__)
@@ -32,6 +32,7 @@ NOTIFICATION_RECEIVER = os.environ.get('NOTIFICATION_RECEIVER', '')
 
 import threading
 import smtplib
+import ssl
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 
@@ -48,11 +49,12 @@ def send_notification_email_async(subject, html_content):
             msg['Subject'] = subject
             msg.attach(MIMEText(html_content, 'html', 'utf-8'))
             
-            server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT)
-            server.starttls()
-            server.login(SMTP_USER, SMTP_PASSWORD)
-            server.sendmail(SMTP_USER, NOTIFICATION_RECEIVER, msg.as_string())
-            server.close()
+            with smtplib.SMTP(SMTP_SERVER, SMTP_PORT, timeout=15) as server:
+                server.ehlo()
+                server.starttls(context=ssl.create_default_context())
+                server.ehlo()
+                server.login(SMTP_USER, SMTP_PASSWORD)
+                server.sendmail(SMTP_USER, NOTIFICATION_RECEIVER, msg.as_string())
         except Exception as e:
             import sys
             print(f"Failed to send notification email: {e}", file=sys.stderr, flush=True)
@@ -64,7 +66,7 @@ def send_notification_email_async(subject, html_content):
 
 # Active admin chat session tracking
 import time
-admin_active_sessions = {}
+admin_active_sessions = ChatPresence(os.environ['DATABASE_URL']) if os.environ.get('DATABASE_URL') else {}
 
 # Brand constants
 BRAND_NAME = "Nội Thất Bảo Khang"
@@ -1429,7 +1431,7 @@ def chat_send_message():
             
             if not is_admin_in_screen:
                 # Send email notification to Admin
-                chat_url = "https://noithatgiadinhbaokhang.com/admin/chat"
+                chat_url = "https://www.noithatgiadinhbaokhang.com/admin/chat"
                 subject = f"[Nội Thất Bảo Khang] Tin Nhắn Chat Mới Từ Khách Hàng - {chat_sess['name']}"
                 html_body = f"""
                 <html>
@@ -1676,11 +1678,8 @@ def run_video_sync():
 from bulk_products import register_bulk_products
 register_bulk_products(app, get_db_connection, STANDARD_DESCRIPTION, HOTLINE_DISPLAY)
 
-@app.after_request
-def preview_headers(response):
-    if os.environ.get('PREVIEW_MODE') == '1':
-        response.headers['X-Robots-Tag'] = 'noindex, nofollow'
-    return response
+from seo import register_seo
+register_seo(app, get_db_connection)
 
 if __name__ == '__main__':
     # Initialize DB schemas on startup

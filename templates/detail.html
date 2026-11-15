@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}{{ product.name }} - Chi tiết sản phẩm - Nội Thất Bảo Khang{% endblock %}
+{% block meta_description %}{{ product.name }} — {{ (product.description or standard_description)|striptags|truncate(130, true, '…') }}{% endblock %}
 
 {% block content %}
 <div class="bg-white/40 backdrop-blur-md py-6 border-b border-stone-200/50">

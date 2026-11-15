@@ -135,6 +135,32 @@ def media_url(path):
     return (base if base else '') + '/' + quote(str(path).lstrip('/'), safe='/')
 
 
+class ChatPresence:
+    """Share admin chat activity across independent serverless instances."""
+    def __init__(self, database_url):
+        self.database_url = database_url
+
+    def __setitem__(self, session_id, timestamp):
+        connection = Connection(self.database_url)
+        try:
+            cursor = connection.raw.cursor()
+            cursor.execute('INSERT INTO chat_admin_presence(session_id,last_active) VALUES (%s,%s) '
+                'ON CONFLICT(session_id) DO UPDATE SET last_active=EXCLUDED.last_active',
+                (session_id, timestamp))
+        finally:
+            connection.close()
+
+    def get(self, session_id, default=0):
+        connection = Connection(self.database_url)
+        try:
+            cursor = connection.raw.cursor()
+            cursor.execute('SELECT last_active FROM chat_admin_presence WHERE session_id=%s', (session_id,))
+            row = cursor.fetchone()
+            return float(row[0]) if row else default
+        finally:
+            connection.close()
+
+
 def put_media(path, body, content_type=None):
     token = os.environ['BLOB_READ_WRITE_TOKEN']
     content_type = content_type or mimetypes.guess_type(path)[0] or 'application/octet-stream'
