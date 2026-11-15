@@ -27,6 +27,7 @@ def translate_sql(sql):
         return name
     sql = re.sub(r'%s', placeholder, sql)
     result = sqlglot.transpile(sql, read='tsql', write='postgres')[0]
+    result = re.sub(r'\bINSERTED\.', '', result, flags=re.I)
     result = re.sub(r'__bk_parameter_\d+__', '%s', result)
     # The existing catalog search is case insensitive on SQL Server.
     result = re.sub(r'\bLIKE\b', 'ILIKE', result)
